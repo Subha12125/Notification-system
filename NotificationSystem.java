@@ -23,8 +23,8 @@ class SimpleNotification implements INotification {
 abstract class INotificationDecorator implements INotification {
     protected INotification notification;
 
-    public INotificationDecorator(INotification n) {
-        this.notification = n;
+    public INotificationDecorator(INotification notification) {
+        this.notification = notification;
     }
 }
 
@@ -52,3 +52,51 @@ class SignatureDecorator extends INotificationDecorator {
         return notification.getContent() + "\n-- " + signature + "\n\n";
     }
 }
+
+// Observer Pattern
+
+interface IObserver {
+    void update();
+}
+
+interface IObservable {
+    void addObserver(IObserver observer);
+    void removeObserver(IObserver observer);
+    void notifyObservers();
+}
+
+//Concrete Observer
+class NotificationObservable implements IObservable {
+    private List<IObserver> observers = new ArrayList<>();
+    private INotification currentNotification = null;
+
+    public void addObserver(IObserver obs) {
+        observers.add(obs);
+    }
+
+    public void removeObserver(IObserver obs){
+        observers.remove(obs);
+    }
+
+    public void notifyObservers(){
+        for(IObserver observer : observers){
+            observer.update();
+        }
+    }
+
+    public void getNotification(INotification notification){
+        this.currentNotification = notification;
+        notifyObservers();
+    }
+
+    public INotification getNotification(){
+        return currentNotification;
+    }
+
+    public String getNotificationContent(){
+        return currentNotification.getContent();
+    }
+}
+
+
+
