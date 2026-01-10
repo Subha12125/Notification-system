@@ -84,7 +84,7 @@ class NotificationObservable implements IObservable {
         }
     }
 
-    public void getNotification(INotification notification){
+    public void setNotification(INotification notification){
         this.currentNotification = notification;
         notifyObservers();
     }
@@ -98,5 +98,87 @@ class NotificationObservable implements IObservable {
     }
 }
 
+// Singleton Class of NotificationService
 
+class NotificationService{
+    private NotificationObservable observable;
+    private static NotificationService instance = null;
+    private List<INotification> notifications = new ArrayList<>();
 
+    private NotificationService(){
+        observable = new NotificationObservable();
+    }
+
+    public static NotificationService getInstance(){
+        if(instance == null) {
+            instance = new NotificationService();
+        }
+        return  instance;
+    }
+
+    public NotificationObservable getObservable(){
+        return observable;
+    }
+
+    public void sendNotification(INotification notification){
+        notifications.add(notification);
+        observable.setNotification(notification);
+    }
+}
+
+//Connect Observers
+
+class Logger implements IObserver {
+    private NotificationObservable notificationObservable;
+
+    public Logger() {
+        this.notificationObservable = NotificationService.getInstance().getObservable();
+        notificationObservable.addObserver(this);
+    }
+
+    public Logger(NotificationObservable observable){
+        notificationObservable.addObserver(this);
+        this.notificationObservable = observable;
+    }
+
+    public void update(){
+        System.out.println("Logging New Notification :\n" + notificationObservable);
+    }
+}
+
+//Notification Strategy
+interface INotificationStrategy{
+    void sendNotification(String content);
+}
+
+class EmailStrategy implements INotificationStrategy{
+    private String emailId;
+
+    public EmailStrategy(String emailId){
+        this.emailId = emailId;
+    }
+
+    public void sendNotification(String content){
+        System.out.println("Sending email Notification to: " + emailId + "\n" + content);
+    }
+}
+
+class SMSStrategy implements INotificationStrategy{
+    private String mobileNumber;
+
+    public SMSStrategy(String mobileNumber){
+        this.mobileNumber = mobileNumber;
+    }
+
+    public void sendNotification(String content){
+        System.out.println("Sending SMS Notification to: " + mobileNumber + "\n" + content);
+    }
+
+}
+
+class PopUpEmailStrategy implements INotificationStrategy{
+    public void sendNotification(String content) {
+        // Simulate the process of sending popup notification.
+        System.out.println("Sending Popup Notification: \n" + content);
+    }
+}
