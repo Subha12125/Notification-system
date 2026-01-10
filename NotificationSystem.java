@@ -173,12 +173,61 @@ class SMSStrategy implements INotificationStrategy{
     public void sendNotification(String content){
         System.out.println("Sending SMS Notification to: " + mobileNumber + "\n" + content);
     }
-
 }
 
-class PopUpEmailStrategy implements INotificationStrategy{
+class PopUpStrategy implements INotificationStrategy{
     public void sendNotification(String content) {
         // Simulate the process of sending popup notification.
         System.out.println("Sending Popup Notification: \n" + content);
+    }
+}
+
+class NotificationEngine implements IObserver {
+    private NotificationObservable notificationObservable;
+    private List<INotificationStrategy> notificationStrategies = new ArrayList<>();
+
+    public NotificationEngine(){
+        this.notificationObservable = NotificationService.getInstance().getObservable();
+        notificationObservable.addObserver(this);
+    }
+
+    public NotificationEngine(NotificationObservable observable){
+        this.notificationObservable = observable;
+    }
+
+    public void addNotificationStrategy(INotificationStrategy ns){
+        this.notificationStrategies.add(ns);
+
+    }
+
+    public void update(){
+        String notificationContent = notificationObservable.getNotificationContent();
+        for (INotificationStrategy strategy : notificationStrategies) {
+            strategy.sendNotification(notificationContent);
+        }
+    }
+}
+
+public class NotificationSystem {
+    public static void main(String[] args){
+
+        //Create notification
+        NotificationService notificationService = NotificationService.getInstance();
+
+        //Create Logger Observer
+        Logger logger = new Logger();
+
+        //Create NotificationEngine Observers
+        NotificationEngine notificationEngine = new NotificationEngine();
+
+        notificationEngine.addNotificationStrategy(new EmailStrategy("subha@gmail.com"));
+        notificationEngine.addNotificationStrategy(new SMSStrategy("+91 9876543210"));
+        notificationEngine.addNotificationStrategy(new PopUpStrategy());
+
+        INotification notification = new SimpleNotification("Your order has been shipped!");
+        notification = new TimestampDecorator(notification);
+        notification = new SignatureDecorator(notification, "Customer Care");
+
+        notificationService.sendNotification(notification);
     }
 }
